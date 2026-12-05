@@ -1,0 +1,88 @@
+<!--the point of this html doc is to
+display an image in the canvas tag as
+it's convenient when requesting them
+dynamically-->
+<!--Also I used the Mozilla Documentation
+on the canvas API to do this
+Link: https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D-->
+
+<!DOCTYPE html>
+<html>
+    <head>
+
+        <meta charset="utf8">
+        <style>
+        body{
+            padding-bottom:24px;
+            padding-left: 24px;
+            font-size: 32px;
+            font-family: sans-serif;
+        } header {
+                font-size: 48px;
+                font-family: inherit;
+                font-weight: bolder;
+            }
+            label{
+                padding-top: 32px;
+            }
+            label, input, p{
+                padding-left: 48px;
+                font-family: inherit;
+            }
+        </style>
+
+    </head>
+
+    <body>
+        <header>Javascript Image Display</header>
+
+        <!--someone wiser would've thrown this into
+            a div such that i could add stuff to it
+            later but i cant bfucked.-->
+        <label>input image:</label><br>
+                                   <!--browsers store temp
+                                       stuff in folders, letting
+                                       u filter stuff easily like
+                                       this.   \/ \/ *=wildcard-->
+        <input type="file" id="imgmap" accept="image/*">
+        <p id="dimensions"></p><br>
+        <canvas id="imagedisplay"></canvas>
+
+        <script>
+
+        let dimInfo = document.getElementById("dimensions");
+        let imageUP = document.getElementById("imgmap");
+        let canvas = document.getElementById("imagedisplay");
+        let ctx = canvas.getContext("2d");
+
+        // why is the immutableness of constants in javascript
+        // fake if it's an object. Stupid language.
+        imageUP.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+        switch(e){
+          case !file:
+          dimInfo.textContent = `failed at !file`;
+            return;
+          case !file.type.startsWith('image/'):
+            dimInfo.textContent = `failed at !file.type.startsWith`;
+            return;
+              }
+
+          let imgURL = URL.createObjectURL(file);
+          let img = new Image(); img.src = imgURL;
+          img.onload = () => {
+          let x = img.width;
+          let y = img.height;
+            // back ticks in JS let you use String formatting
+            dimInfo.textContent = `${x}px by ${y}px`;
+            // Then we just set ctx width and height to the image
+            // resolution and then draw said image with the
+            // Image Struct at 0, 0.
+            ctx.width = x; ctx.height = y;
+            ctx.drawImage(img, 0,0);
+          }
+        })
+
+
+        </script>
+    </body>
